@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Qualificator | Araç Test ve Kalifikasyon Takibi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <div class="brand-mark">Q</div>
+          <div>
+            <p class="eyebrow">Test & Kalifikasyon</p>
+            <h1>Qualificator</h1>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <h2>Kullanıcı</h2>
+            <span>Sunucu oturumu</span>
+          </div>
+          <form id="userForm" class="stack-form">
+            <label>
+              Kullanıcı adı
+              <input id="usernameInput" name="username" type="text" placeholder="Örn. saha.lideri" required />
+            </label>
+            <button class="secondary-btn" type="submit">Kullanıcıyı yükle</button>
+          </form>
+          <p id="activeUserLabel" class="helper-text">Aktif kullanıcı: -</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <h2>Yeni Araç</h2>
+            <span>Proje kaydı</span>
+          </div>
+          <form id="vehicleForm" class="stack-form">
+            <label>
+              Araç adı
+              <input name="name" type="text" placeholder="Örn. CityBus 12m" required />
+            </label>
+            <label>
+              Proje kodu
+              <input name="projectCode" type="text" placeholder="Örn. BUS-2026-01" required />
+            </label>
+            <label>
+              Şasi numarası
+              <input name="chassisNo" type="text" placeholder="VIN / şasi" required />
+            </label>
+            <label>
+              Araç tipi
+              <select name="vehicleType">
+                <option>Otobüs</option>
+                <option>Minibüs</option>
+                <option>Kamyon</option>
+                <option>Otonom</option>
+                <option>Diğer</option>
+              </select>
+            </label>
+            <label>
+              Sorumlu ekip
+              <input name="owner" type="text" placeholder="Örn. Şasi & E/E" />
+            </label>
+            <label>
+              İlk not
+              <textarea name="notes" rows="3" placeholder="Araç ile ilgili önemli notlar"></textarea>
+            </label>
+            <button class="primary-btn" type="submit">Araç ekle</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <h2>Veri Yönetimi</h2>
+            <span>Excel uyumlu</span>
+          </div>
+          <div class="action-grid">
+            <button id="exportJsonBtn" class="secondary-btn" type="button">JSON yedek</button>
+            <button id="exportCsvBtn" class="secondary-btn" type="button">CSV indir</button>
+            <button id="importBtn" class="secondary-btn" type="button">İçe aktar</button>
+            <input id="importInput" type="file" accept=".json,.csv,application/json,text/csv" hidden />
+          </div>
+        </div>
+
+        <div class="panel compact-panel">
+          <div class="panel-title">
+            <h2>Kısa Bakış</h2>
+            <span>Bugün</span>
+          </div>
+          <div class="mini-metrics">
+            <div>
+              <strong id="metricVehicleCount">0</strong>
+              <span>Araç</span>
+            </div>
+            <div>
+              <strong id="metricOpenTests">0</strong>
+              <span>Açık test</span>
+            </div>
+            <div>
+              <strong id="metricAvgCompletion">0%</strong>
+              <span>Ortalama tamamlama</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="hero">
+          <div>
+            <p class="eyebrow">Saha test lideri ve kalifikasyon takibi</p>
+            <h2>Araçların durumunu tek noktadan yönetin.</h2>
+            <p class="hero-copy">
+              Günlük girişler, test listeleri, eksik maddeler ve karne çıktısı aynı akışta.
+              Her araç için ayrı alan, net görünürlük, hızlı karar.
+            </p>
+          </div>
+          <div class="hero-actions">
+            <button id="generateReportBtn" class="secondary-btn" type="button">Karneyi yenile</button>
+            <button id="copyReportBtn" class="secondary-btn" type="button">Karneyi kopyala</button>
+          </div>
+        </section>
+
+        <section class="workspace-grid">
+          <div class="panel vehicle-list-panel">
+            <div class="panel-title">
+              <h2>Araçlar</h2>
+              <span id="selectedVehicleLabel">Seçili araç yok</span>
+            </div>
+            <form id="filterForm" class="filter-form">
+              <input id="searchInput" type="search" placeholder="Araç, proje, şasi veya not ara" />
+              <select id="typeFilter">
+                <option value="All">Tüm tipler</option>
+                <option value="Otobüs">Otobüs</option>
+                <option value="Minibüs">Minibüs</option>
+                <option value="Kamyon">Kamyon</option>
+                <option value="Otonom">Otonom</option>
+                <option value="Diğer">Diğer</option>
+              </select>
+              <select id="completionFilter">
+                <option value="All">Tüm durumlar</option>
+                <option value="Open">Açık testli</option>
+                <option value="Complete">Tamamlanan</option>
+              </select>
+            </form>
+            <div id="vehicleList" class="vehicle-list"></div>
+          </div>
+
+          <div class="panel details-panel">
+            <div id="vehicleDetailsEmpty" class="empty-state">
+              <h3>Bir araç seçin</h3>
+              <p>Sağdaki karne, günlük kayıtlar ve test listesi burada görünecek.</p>
+            </div>
+
+            <div id="vehicleDetails" class="details hidden">
+              <div class="details-head">
+                <div>
+                  <p class="eyebrow" id="vehicleTypeBadge">Araç</p>
+                  <h3 id="vehicleTitle">-</h3>
+                  <p id="vehicleSubtitle">-</p>
+                </div>
+                <div class="status-chip" id="completionChip">0%</div>
+              </div>
+
+              <div class="detail-cards">
+                <article class="detail-card">
+                  <span>Proje kodu</span>
+                  <strong id="vehicleProjectCode">-</strong>
+                </article>
+                <article class="detail-card">
+                  <span>Şasi numarası</span>
+                  <strong id="vehicleChassis">-</strong>
+                </article>
+                <article class="detail-card">
+                  <span>Sorumlu ekip</span>
+                  <strong id="vehicleOwner">-</strong>
+                </article>
+              </div>
+
+              <section class="subpanel">
+                <div class="panel-title inline">
+                  <h4>Günlük araç girişi</h4>
+                  <span>Bugünkü durum</span>
+                </div>
+                <form id="logForm" class="log-form">
+                  <label>
+                    Tarih
+                    <input name="date" type="date" required />
+                  </label>
+                  <label>
+                    Durum
+                    <select name="status">
+                      <option value="Normal">Normal</option>
+                      <option value="Testte">Testte</option>
+                      <option value="Beklemede">Beklemede</option>
+                      <option value="Blokeli">Blokeli</option>
+                    </select>
+                  </label>
+                  <label>
+                    Km / sayaç
+                    <input name="odometer" type="number" min="0" step="1" placeholder="Örn. 1842" />
+                  </label>
+                  <label class="wide">
+                    Günlük not
+                    <textarea name="note" rows="3" placeholder="Saha notu, sorun, aksiyon, ihtiyaç"></textarea>
+                  </label>
+                  <button class="primary-btn wide" type="submit">Günlük giriş kaydet</button>
+                </form>
+                <div id="logList" class="item-list"></div>
+              </section>
+
+              <section class="subpanel">
+                <div class="panel-title inline">
+                  <h4>Test listesi</h4>
+                  <span>Karne temel verisi</span>
+                </div>
+                <form id="testForm" class="test-form">
+                  <label class="wide">
+                    Test adı
+                    <input name="testName" type="text" placeholder="Örn. Fren performans" required />
+                  </label>
+                  <label>
+                    Zorunlu mu?
+                    <select name="required">
+                      <option value="yes">Evet</option>
+                      <option value="no">Hayır</option>
+                    </select>
+                  </label>
+                  <label>
+                    Durum
+                    <select name="done">
+                      <option value="no">Başlamadı</option>
+                      <option value="yes">Tamamlandı</option>
+                    </select>
+                  </label>
+                  <button class="secondary-btn wide" type="submit">Teste ekle</button>
+                </form>
+
+                <div id="testList" class="item-list"></div>
+              </section>
+
+              <section class="subpanel">
+                <div class="panel-title inline">
+                  <h4>Önemli notlar</h4>
+                  <span>Karne görünümü</span>
+                </div>
+                <textarea id="vehicleNotesEditor" rows="4" placeholder="Önemli riskler, blokajlar, karar notları"></textarea>
+                <button id="saveNotesBtn" class="secondary-btn" type="button">Notları kaydet</button>
+              </section>
+            </div>
+          </div>
+
+          <div class="panel report-panel">
+            <div class="panel-title">
+              <h2>Karne</h2>
+              <span id="reportStamp">Hazır değil</span>
+            </div>
+            <div id="reportCard" class="report-card empty-report">
+              <p>Seçili araç için test özeti, eksik maddeler ve notlar burada oluşur.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="vehicleItemTemplate">
+      <button class="vehicle-item" type="button">
+        <div>
+          <strong class="vehicle-name"></strong>
+          <p class="vehicle-meta"></p>
+        </div>
+        <span class="vehicle-badge"></span>
+      </button>
+    </template>
+
+    <template id="testItemTemplate">
+      <article class="list-item">
+        <div>
+          <strong class="list-title"></strong>
+          <p class="list-subtitle"></p>
+        </div>
+        <span class="test-pill"></span>
+      </article>
+    </template>
+
+    <template id="logItemTemplate">
+      <article class="list-item log-item">
+        <div>
+          <strong class="list-title"></strong>
+          <p class="list-subtitle"></p>
+        </div>
+      </article>
+    </template>
+
+    <script src="client.js"></script>
+  </body>
+</html>

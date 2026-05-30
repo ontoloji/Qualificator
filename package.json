@@ -1,0 +1,10 @@
+{
+  "name": "qualificator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Araç test ve kalifikasyon takibi için çok kullanıcılı MVP",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
